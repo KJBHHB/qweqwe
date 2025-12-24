@@ -1,0 +1,31 @@
+spring:
+  cloud:
+    loadbalancer:
+      nacos:
+        enabled: true
+    nacos:
+      config:
+        enabled: ${ENV_NACOS_CONFIG_ENABLED:true}
+        fileExtension: ${ENV_NACOS_CONFIG_FILE_EXTENSION:yaml}
+        group: ${ENV_NACOS_CONFIG_GROUP:DEFAULT_GROUP}
+        namespace: ${ENV_NACOS_CONFIG_NAMESPACE:public}
+      password: ${ENV_NACOS_PASSWORD:nacos}
+      server-addr: ${ENV_NACOS_SERVER_ADDR:127.0.0.1:8848}
+      username: ${ENV_NACOS_USERNAME:nacos}
+      discovery:
+        enabled: true
+        ip: ${SERVICE_CLIENT_IP:127.0.0.1}
+        namespace: ${ENV_NACOS_CONFIG_NAMESPACE:public}
+        weight: 1
+        watch:
+          enabled: true
+    sentinel:
+      enabled: true
+      log:
+        dir: logs
+      transport:
+        client-ip: ${SERVICE_CLIENT_IP:127.0.0.1}
+        dashboard: ${ENV_SENTINEL_DASHBOARD_ADDR:117.72.95.87:8858}
+        port: ${ENV_SENTINEL_PORT:8720}
+
+

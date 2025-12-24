@@ -1,0 +1,29 @@
+server:
+  error:
+    include-binding-errors: always
+    include-exception: true
+    include-message: always
+    include-path: always
+    include-stacktrace: always
+    path: /error
+  port: ${ENV_SERVER_PORT:9081}
+spring:
+  application:
+    name: ${ENV_APPLICATION_NAME:music-service}
+  banner:
+    location: classpath:banner.txt
+  config:
+    import:
+      - classpath:config/logging.yaml
+      - classpath:config/management.yaml
+      - classpath:config/springdoc.yaml
+      - classpath:config/mvc.yaml
+      - classpath:config/cloud.yaml
+      - classpath:config/service-template.yaml
+      - nacos:${spring.application.name}?refreshEnabled=true
+  messages:
+    basename: messages
+    use-code-as-default-message: true
+  threads:
+    virtual:
+      enabled: true

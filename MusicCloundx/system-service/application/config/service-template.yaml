@@ -1,0 +1,55 @@
+spring:
+  cache:
+    type: ${ENV_SPRING_CACHE_TYPE:redis}
+    cache-names: ${spring.application.name}
+    redis:
+      key-prefix: ${spring.application.name}
+  datasource:
+    hikari:
+      max-lifetime: 1800000
+      maximum-pool-size: 20
+      keepalive-time: 120000
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${ENV_DATABASE_HOST:117.72.95.87}:${ENV_DATABASE_PORT:3306}/${spring.jpa.properties.hibernate.default_schema}?autoReconnect=true&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8&useUnicode=true&useSSL=false
+    username: ${ENV_DATABASE_USERNAME:root}
+    password: ${ENV_DATABASE_PASSWORD:123456}
+  jpa:
+    hibernate:
+      ddl-auto: update
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    properties:
+      hibernate:
+        default_schema: ${ENV_DATABASE_NAME:TRAINING}
+  rabbitmq:
+    host: ${ENV_RABBITMQ_HOST:117.72.95.87}
+    password: ${ENV_RABBITMQ_PASSWORD:admin123}
+    port: ${ENV_RABBITMQ_PORT:5672}
+    username: ${ENV_RABBITMQ_USERNAME:admin}
+  data:
+    mongodb:
+      host: ${ENV_MONGODB_HOST:117.72.95.87}
+      port: ${ENV_MONGODB_PORT:27017}
+      username: ${ENV_MONGODB_USERNAME:admin}
+      password: ${ENV_MONGODB_PASSWORD:admin123}
+      database: ${spring.application.name}
+      authentication-database: ${ENV_MONGODB_AUTH_DATABASE:admin}
+      gridfs:
+        bucket: ${spring.application.name}
+    redis:
+      host: ${ENV_REDIS_HOST:117.72.95.87}
+      password: ${ENV_REDIS_PASSWORD:redis}
+      port: ${ENV_REDIS_PORT:6379}
+      username: ${ENV_REDIS_USERNAME:}
+      database: ${ENV_REDIS_DATABASE:0}
+system:
+  init-resource: classpath:system-init.json
+  auth-log:
+    #日志保留时长(单位：天)
+    retain-days: 90
+    task-cron: '59 59 23 * * *'
+framework:
+  message:
+    exchange-name: spring-cloud
+    router-key:
+      auth-log: auth-log

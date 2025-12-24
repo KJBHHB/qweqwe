@@ -1,0 +1,26 @@
+{
+  "userName": "admin",
+  "fullName": "系统管理员",
+  "password": "admin",
+  "systemRole": {
+    "roleCode": "administrator",
+    "roleLabel": "系统管理员",
+    "permissionDefine": [
+      {
+        "permissionCode": "user-manage",
+        "permissionLabel": "用户管理",
+        "permissionType": "menu"
+      },
+      {
+        "permissionCode": "permission-define",
+        "permissionLabel": "权限定义",
+        "permissionType": "menu"
+      },
+      {
+        "permissionCode": "role-manage",
+        "permissionLabel": "角色管理",
+        "permissionType": "menu"
+      }
+    ]
+  }
+}

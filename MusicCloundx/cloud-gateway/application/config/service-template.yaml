@@ -1,0 +1,36 @@
+spring:
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - filters:
+                - StripPrefix=1
+              id: ${framework.system.serviceName}
+              predicates:
+                - args[pattern]: /${framework.system.serviceName}/**
+                  name: Path
+              uri: lb://${framework.system.serviceName}
+  rabbitmq:
+    host: ${ENV_RABBITMQ_HOST:117.72.95.87}
+    password: ${ENV_RABBITMQ_PASSWORD:admin123}
+    port: ${ENV_RABBITMQ_PORT:5672}
+    username: ${ENV_RABBITMQ_USERNAME:admin}
+framework:
+  message:
+    exchange-name: spring-cloud
+    router-key:
+      auth-log: auth-log
+  security:
+    expires-second: 3600
+    jwt-support: true
+    noAuthUrls:
+      - /
+      - /swagger-ui/index.html
+      - /swagger-ui.html
+      - /swagger-ui/**
+      - /webjars/**
+      - /v3/api-docs/**
+      - /v3/api-docs
+  system:
+    serviceName: system-service

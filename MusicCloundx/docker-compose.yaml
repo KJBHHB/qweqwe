@@ -1,0 +1,167 @@
+name: zxb
+services:
+  mysql:
+    image: mysql:8.4.6
+    container_name: mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    ports:
+      - "3306:3306"
+    volumes:
+      - ${DATA_PATH}/mysql-data:/var/lib/mysql
+    command:
+      - --max-connections=1500
+      - --lower_case_table_names=0
+    healthcheck:
+      test: ["CMD","mysqladmin","-uroot","-p${MYSQL_ROOT_PASSWORD}","-hlocalhost","ping"]
+      #间隔时间
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+  redis:
+    image: redis:7.4.5
+    container_name: redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - ${DATA_PATH}/redis-data:/data
+    command: redis-server --requirepass ${REDIS_PASSWORD}
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+  nacos:
+    image: nacos/nacos-server:v3.1.0
+    container_name: nacos
+    restart: always
+    ports:
+      - "8080:8080"
+      - "8848:8848"
+      - "9848:9848"
+    environment:
+      MODE: standalone
+      SPRING_DATASOURCE_PLATFORM: mysql
+      MYSQL_SERVICE_HOST: ${NACOS_MYSQL_SERVICE_HOST}
+      MYSQL_SERVICE_PORT: ${NACOS_MYSQL_SERVICE_PORT}
+      MYSQL_SERVICE_DB_NAME: ${NACOS_MYSQL_SERVICE_DB_NAME}
+      MYSQL_SERVICE_USER: ${NACOS_MYSQL_SERVICE_USER}
+      MYSQL_SERVICE_PASSWORD: ${NACOS_MYSQL_SERVICE_PASSWORD}
+      MYSQL_SERVICE_DB_PARAM: characterEncoding=utf8&connectTimeout=1000&socketTimeout=3000&autoReconnect=true&allowPublicKeyRetrieval=true&useSSL=false
+      NACOS_AUTH_ENABLE: true
+      NACOS_AUTH_TOKEN: SecretKey012345678901234567890123456789012345678901234567890123456789
+      NACOS_AUTH_IDENTITY_KEY: zxbgalaxy
+      NACOS_AUTH_IDENTITY_VALUE: zxbgalaxy
+    healthcheck:
+      test: [ "CMD", "nc", "-z", "localhost", "8080" ]
+      interval: 30s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    depends_on:
+      mysql:
+        condition: service_healthy
+  sentinel:
+    image: sentinel-dashboard:1.8.8
+    container_name: sentinel
+    restart: always
+    environment:
+      ENV_AUTH_USERNAME: ${SENTINEL_AUTH_USERNAME}
+      ENV_AUTH_PASSWORD: ${SENTINEL_AUTH_PASSWORD}
+    ports:
+      - "8858:8858"
+      - "8719:8719"
+    volumes:
+      - ${DATA_PATH}/sentinel-logs:/sentinel/logs
+    healthcheck:
+      test: [ "CMD", "nc", "-z", "localhost", "8858" ]
+      interval: 30s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+  mongo:
+    image: mongo:8.0.12
+    container_name: mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    volumes:
+      - ${DATA_PATH}/mongo-data}:/data/db
+    healthcheck:
+      test: [ "CMD","mongosh","--eval","db.adminCommand('ping')" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+  rabbitmq:
+    image: rabbitmq:4.1.3-management
+    container_name: rabbitmq
+    restart: always
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+      - "1883:1883"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+    volumes:
+      - ${DATA_PATH}/rabbitmq-data:/var/lib/rabbitmq
+      - ./enabled_plugins:/etc/rabbitmq/enabled_plugins
+    healthcheck:
+      test: [ "CMD","rabbitmq-diagnostics","check_running" ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+  system-service:
+    image: system-service:1.0
+    container_name: system-service
+    restart: always
+    volumes:
+      - ${DATA_PATH}/logs:/system-service/logs
+    environment:
+      JAVA_OPTS: '-Xms512m -Xmx1024m -Xmn256m -XX:MetaspaceSize=128m -XX:MaxMetaspaceSize=256m'
+      ENV_NACOS_SERVER_ADDR: nacos
+      ENV_SENTINEL_DASHBOARD_ADDR: sentinel:8858
+    depends_on:
+      nacos:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "nc", "-z", "localhost", "9082" ]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+  cloud-gateway:
+    image: cloud-gateway:1.0
+    container_name: cloud-gateway
+    restart: always
+    ports:
+      - "90:90"
+    environment:
+      JAVA_OPTS: '-Xms512m -Xmx1024m -Xmn256m -XX:MetaspaceSize=128m -XX:MaxMetaspaceSize=256m'
+      ENV_NACOS_SERVER_ADDR: nacos
+      ENV_SENTINEL_DASHBOARD_ADDR: sentinel:8858
+    depends_on:
+      system-service:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "nc", "-z", "localhost", "90" ]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
